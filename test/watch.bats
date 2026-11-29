@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/autoreload_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
@@ -53,7 +52,7 @@ wait_for() {
 @test "watch - a changed file reloads the entry points, says so and takes the new snapshot" {
   # Arrange
   watching
-  local script='autoreload_revamped_track; printf "set -g @x 2\n" >"'"${WORK}"'/main.conf"; autoreload_revamped_event; autoreload_revamped_event; printf "[%s]" "${AUTORELOAD_REVAMPED_HELD}"'
+  local script='autoreload_revamped_track; printf "set -g @x 2\n" >"'"${WORK}""/main.conf\"; autoreload_revamped_event; autoreload_revamped_event; printf \"[%s]\" \"\${AUTORELOAD_REVAMPED_HELD}\""
 
   # Act
   loaded "${script}"
@@ -85,7 +84,7 @@ wait_for() {
   conf main.conf 'set -g @x 1'
   conf sub.conf 'set -g @y 1'
   tmux_loads "$(printf '\t\t\t\t\t\t\t\t\t\t\t\t42\t\t\t%s' "${WORK}/main.conf")"
-  local script='autoreload_revamped_track; printf "source-file %s/sub.conf\n" "'"${WORK}"'" >"'"${WORK}"'/main.conf"; autoreload_revamped_event; autoreload_revamped_event; printf "%s\n" "${AUTORELOAD_REVAMPED_TRACKED}"'
+  local script='autoreload_revamped_track; printf "source-file %s/sub.conf\n" "'"${WORK}"'" >"'"${WORK}""/main.conf\"; autoreload_revamped_event; autoreload_revamped_event; printf \"%s\\n\" \"\${AUTORELOAD_REVAMPED_TRACKED}\""
 
   # Act
   loaded "${script}"
@@ -99,7 +98,7 @@ wait_for() {
 @test "watch - while paused, or with nothing changed, an event reloads nothing, and a pause is checked each interval" {
   # Arrange
   watching
-  local script='autoreload_revamped_track; autoreload_revamped_event; printf "[%s]" "${AUTORELOAD_REVAMPED_HELD}"; printf "set -g @x 2\n" >"'"${WORK}"'/main.conf"; AUTORELOAD_REVAMPED_S_paused=1; autoreload_revamped_event; printf "[%s]" "${AUTORELOAD_REVAMPED_HELD}"'
+  local script="autoreload_revamped_track; autoreload_revamped_event; printf \"[%s]\" \"\${AUTORELOAD_REVAMPED_HELD}\"; printf \"set -g @x 2\\n\" >\"""${WORK}""/main.conf\"; AUTORELOAD_REVAMPED_S_paused=1; autoreload_revamped_event; printf \"[%s]\" \"\${AUTORELOAD_REVAMPED_HELD}\""
 
   # Act
   loaded "${script}"
@@ -114,7 +113,7 @@ wait_for() {
   # Arrange
   watching
   tmux_lists_panes '0 1'
-  local script='autoreload_revamped_track; printf "set -g @x 2\n" >"'"${WORK}"'/main.conf"; autoreload_revamped_event; printf "[%s]" "${AUTORELOAD_REVAMPED_HELD}"; grep -c "^source-file" "'"${REVAMPED_TEST_TMUX_LOG}"'"; rm -f "'"${BATS_TEST_TMPDIR}"'/stubs/tmux"; autoreload_revamped_event; printf "[%s]" "${AUTORELOAD_REVAMPED_HELD}"'
+  local script='autoreload_revamped_track; printf "set -g @x 2\n" >"'"${WORK}""/main.conf\"; autoreload_revamped_event; printf \"[%s]\" \"\${AUTORELOAD_REVAMPED_HELD}\"; grep -c \"^source-file\" \"""${REVAMPED_TEST_TMUX_LOG}"'"; rm -f "'"${BATS_TEST_TMPDIR}""/stubs/tmux\"; autoreload_revamped_event; printf \"[%s]\" \"\${AUTORELOAD_REVAMPED_HELD}\""
 
   # Act
   loaded "${script}"
@@ -145,7 +144,7 @@ wait_for() {
   watching
   conf extra.conf 'set -g @y 1'
   option files "${WORK}/main.conf ${WORK}/extra.conf"
-  local script='autoreload_revamped_track; rm -f "'"${WORK}"'/extra.conf"; autoreload_revamped_event; printf "%s" "${AUTORELOAD_REVAMPED_TRACKED}"'
+  local script='autoreload_revamped_track; rm -f "'"${WORK}""/extra.conf\"; autoreload_revamped_event; printf \"%s\" \"\${AUTORELOAD_REVAMPED_TRACKED}\""
 
   # Act
   loaded "${script}"
@@ -178,7 +177,7 @@ wait_for() {
   option files ""
   tmux_loads "$(printf '\t%s\t\t\t\t\t\t\t\t\t\t\t42\t\t\t%s' "${WORK}/main.conf" "${WORK}/main.conf")"
   conf new.conf 'set -g @y 1'
-  local script='autoreload_revamped_track; printf "source-file %s\n" "'"${WORK}"'/new.conf" >"'"${WORK}"'/main.conf"; autoreload_revamped_event; printf "%s" "${AUTORELOAD_REVAMPED_TRACKED}"'
+  local script='autoreload_revamped_track; printf "source-file %s\n" "'"${WORK}"'/new.conf" >"'"${WORK}""/main.conf\"; autoreload_revamped_event; printf \"%s\" \"\${AUTORELOAD_REVAMPED_TRACKED}\""
 
   # Act
   loaded "${script}"
@@ -283,7 +282,7 @@ wait_for() {
   # Arrange
   watching
   blocking_tool fswatch
-  local script='autoreload_revamped_track; AUTORELOAD_REVAMPED_SERVER=$$; printf "set -g @x 2\n" >"'"${WORK}"'/main.conf"; autoreload_revamped_wait fswatch; printf "[%s][%s]" "$?" "${!:-0}"'
+  local script='autoreload_revamped_track; AUTORELOAD_REVAMPED_SERVER=$$; printf "set -g @x 2\n" >"'"${WORK}""/main.conf\"; autoreload_revamped_wait fswatch; printf \"[%s][%s]\" \"\$?\" \"\${!:-0}\""
 
   # Act
   loaded "${script}"
@@ -295,7 +294,7 @@ wait_for() {
 @test "watch - a signal stops the guard and the tool without waiting for them, and ends the watcher" {
   # Arrange
   local guard tool
-  local script='/bin/sleep 30 & AUTORELOAD_REVAMPED_GUARD=$!; /bin/sleep 30 & AUTORELOAD_REVAMPED_TOOL=$!; printf "%s %s\n" "${AUTORELOAD_REVAMPED_GUARD}" "${AUTORELOAD_REVAMPED_TOOL}" >"'"${BATS_TEST_TMPDIR}"'/pids"; autoreload_revamped_quit; printf "still here"'
+  local script="/bin/sleep 30 & AUTORELOAD_REVAMPED_GUARD=\$!; /bin/sleep 30 & AUTORELOAD_REVAMPED_TOOL=\$!; printf \"%s %s\\n\" \"\${AUTORELOAD_REVAMPED_GUARD}\" \"\${AUTORELOAD_REVAMPED_TOOL}\" >\"""${BATS_TEST_TMPDIR}"'/pids"; autoreload_revamped_quit; printf "still here"'
   loaded 'autoreload_revamped_quit; printf "still here"'
   [[ "${status}" -eq 0 ]]
   [[ -z "${output}" ]]
@@ -332,7 +331,7 @@ wait_for() {
   # Arrange
   watching
   quiet_command sleep
-  local script='AUTORELOAD_REVAMPED_TRACKED="'"${WORK}"'/main.conf" AUTORELOAD_REVAMPED_SNAPSHOT=stale; /bin/sleep 30 & tool=$!; autoreload_revamped_guard "$$" "${tool}" 3; code=0; wait "${tool}" 2>/dev/null || code=$?; printf "[%s]" "${code}"'
+  local script='AUTORELOAD_REVAMPED_TRACKED="'"${WORK}""/main.conf\" AUTORELOAD_REVAMPED_SNAPSHOT=stale; /bin/sleep 30 & tool=\$!; autoreload_revamped_guard \"\$\$\" \"\${tool}\" 3; code=0; wait \"\${tool}\" 2>/dev/null || code=\$?; printf \"[%s]\" \"\${code}\""
 
   # Act
   loaded "${script}"
@@ -380,7 +379,7 @@ wait_for() {
   tmux_loads ""
 
   # Act
-  lib_run autoreload 'autoreload_revamped_watch; printf "[%s]" "${AUTORELOAD_REVAMPED_TRACKED}"'
+  lib_run autoreload "autoreload_revamped_watch; printf \"[%s]\" \"\${AUTORELOAD_REVAMPED_TRACKED}\""
 
   # Assert
   [[ "${output}" == "[]" ]]

@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
 
 setup() {
   ROOT="$(cd "${BATS_TEST_DIRNAME}/.." && pwd)"
-  CONF="${BATS_TEST_TMPDIR}/conf"
+  CONF="${BATS_TEST_TMPDIR:?}/conf"
   export HOME="${BATS_TEST_TMPDIR}/home"
   mkdir -p "${CONF}" "${HOME}"
   printf 'set -g @x 1\nsource-file %s/sub.conf\n' "${CONF}" >"${CONF}/main.conf"
@@ -146,6 +145,7 @@ armed() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  TMUX="${TMUX_SOCKET},1,0" PATH="${FARM}" run ${REVAMPED_TEST_SHELL:-sh} "${ROOT}/bin/autoreload-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  TMUX="${TMUX_SOCKET},1,0" PATH="${FARM}" run "${shell[@]}" "${ROOT}/bin/autoreload-revamped" "$@"
 }

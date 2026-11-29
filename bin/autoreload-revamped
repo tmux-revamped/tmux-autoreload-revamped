@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 autoreload_revamped_self="$0"
 case "${autoreload_revamped_self}" in
 */*) ;;
-*) autoreload_revamped_self="$(command -v -- "${autoreload_revamped_self}")" ;;
+*) autoreload_revamped_self="$(command -v -- "${autoreload_revamped_self}")" || exit ;;
 esac
 autoreload_revamped_lib="$(cd "${autoreload_revamped_self%/*}/../lib" && pwd)" || exit 1
 for autoreload_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(AUTORELOAD_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
@@ -17,25 +17,25 @@ done
 REVAMPED_LIB="${autoreload_revamped_lib}"
 
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/autoreload.sh
-. "${REVAMPED_LIB}/autoreload.sh"
+. "${REVAMPED_LIB}/autoreload.sh" || exit
 
 autoreload_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=autoreload-revamped REVAMPED_UI_VERSION="${AUTORELOAD_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="save your tmux config and it reloads itself"
   if [ -n "${AUTORELOAD_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${AUTORELOAD_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=AUTORELOAD_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 autoreload_revamped_usage() {
-  autoreload_revamped_interface
+  autoreload_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
@@ -122,39 +122,38 @@ autoreload_revamped_doctor_backend() {
     revamped_doctor_line watcher warn "polling; fswatch, inotifywait or entr reloads on the save itself"
     return 0
   fi
-  autoreload_revamped_doctor_backend_path=$(command -v "${autoreload_revamped_doctor_backend_name}")
+  autoreload_revamped_doctor_backend_path=$(command -v "${autoreload_revamped_doctor_backend_name}") || return
   revamped_doctor_line watcher ok "${autoreload_revamped_doctor_backend_path}"
 }
 
 autoreload_revamped_doctor_settings() {
-  autoreload_revamped_doctor_settings_rows=$(autoreload_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  autoreload_revamped_doctor_settings_rows=$(autoreload_revamped_setting_rows) || return
   revamped_doctor_settings "${AUTORELOAD_REVAMPED_KINDS}" "${autoreload_revamped_doctor_settings_rows}"
 }
 
 autoreload_revamped_doctor() {
   revamped_doctor_tmux
-  autoreload_revamped_doctor_backend
+  autoreload_revamped_doctor_backend || return
   revamped_doctor_notifier
-  autoreload_revamped_doctor_settings
-  revamped_doctor_gum
-  revamped_doctor_core_tools awk sed tr cksum
-  revamped_doctor_finish
+  autoreload_revamped_doctor_settings || return
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed tr cksum || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 autoreload_revamped_status() {
-  autoreload_revamped_status_row=$(autoreload_revamped_state)
+  autoreload_revamped_status_row=$(autoreload_revamped_state) || return
   if [ -n "${autoreload_revamped_json}" ]; then
-    printf '%s\n' "${autoreload_revamped_status_row}" | awk -F '\t' '{ printf "{\"state\":\"%s\",\"watcher\":%s,\"backend\":\"%s\"}\n", $1, ($2 == "none" ? "null" : $2), $3 }'
+    printf '%s\n' "${autoreload_revamped_status_row}" | awk -F '\t' '{ printf "{\"state\":\"%s\",\"watcher\":%s,\"backend\":\"%s\"}\n", $1, ($2 == "none" ? "null" : $2), $3 }' || return
     return 0
   fi
   printf '%s\n' "${autoreload_revamped_status_row}" | awk -F '\t' '{ printf "autoreload-revamped: %s; watcher pid %s; backend %s\n", $1, $2, $3 }'
 }
 
 autoreload_revamped_menu() {
-  revamped_cli_require_terminal
-  autoreload_revamped_choice=$(revamped_cli_menu "Show the status" "Reload now" "Pause or resume" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  autoreload_revamped_choice=$(revamped_cli_menu "Show the status" "Reload now" "Pause or resume" "Check this machine" "Help") || exit
   case "${autoreload_revamped_choice}" in
   "Show the status") autoreload_revamped_status ;;
   "Reload now") autoreload_revamped_reload ;;
@@ -177,14 +176,14 @@ autoreload_revamped_dispatch() {
 
 autoreload_revamped_known() {
   [ "$1" != --theme ] || return 0
-  autoreload_revamped_known_name=$(autoreload_revamped_setting_name "$1")
+  autoreload_revamped_known_name=$(autoreload_revamped_setting_name "$1") || return
   [ -n "${autoreload_revamped_known_name}" ] || autoreload_revamped_usage "unknown option '$1'"
 }
 
 autoreload_revamped_option() {
-  autoreload_revamped_option_name=$(autoreload_revamped_setting_name "$1")
-  [ -n "${autoreload_revamped_option_name}" ] || autoreload_revamped_usage "unknown option '$1'"
-  autoreload_revamped_option_upper=$(printf '%s\n' "${autoreload_revamped_option_name}" | tr '[:lower:]' '[:upper:]')
+  autoreload_revamped_option_name=$(autoreload_revamped_setting_name "$1") || return
+  [ -n "${autoreload_revamped_option_name}" ] || autoreload_revamped_usage "unknown option '$1'" || return
+  autoreload_revamped_option_upper=$(printf '%s\n' "${autoreload_revamped_option_name}" | tr '[:lower:]' '[:upper:]') || return
   export "AUTORELOAD_REVAMPED_${autoreload_revamped_option_upper}=$2"
 }
 
@@ -200,19 +199,19 @@ autoreload_revamped_main() {
     0:--json) autoreload_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${autoreload_revamped_arg}" ;;
     0:--theme=*) autoreload_revamped_theme="${autoreload_revamped_arg#--theme=}" ;;
-    0:--*=*) autoreload_revamped_option "${autoreload_revamped_arg%%=*}" "${autoreload_revamped_arg#*=}" ;;
+    0:--*=*) autoreload_revamped_option "${autoreload_revamped_arg%%=*}" "${autoreload_revamped_arg#*=}" || return ;;
     0:--*)
-      autoreload_revamped_known "${autoreload_revamped_arg}"
-      [ "${autoreload_revamped_count}" -gt 0 ] || autoreload_revamped_usage "option '${autoreload_revamped_arg}' needs a value"
+      autoreload_revamped_known "${autoreload_revamped_arg}" || return
+      [ "${autoreload_revamped_count}" -gt 0 ] || autoreload_revamped_usage "option '${autoreload_revamped_arg}' needs a value" || return
       if [ "${autoreload_revamped_arg}" = --theme ]; then
         autoreload_revamped_theme="$1"
       else
-        autoreload_revamped_option "${autoreload_revamped_arg}" "$1"
+        autoreload_revamped_option "${autoreload_revamped_arg}" "$1" || return
       fi
       shift
       autoreload_revamped_count=$((autoreload_revamped_count - 1))
       ;;
-    0:-?*) autoreload_revamped_usage "unknown option '${autoreload_revamped_arg}'" ;;
+    0:-?*) autoreload_revamped_usage "unknown option '${autoreload_revamped_arg}'" || return ;;
     *) set -- "$@" "${autoreload_revamped_arg}" ;;
     esac
   done
@@ -222,14 +221,14 @@ autoreload_revamped_main() {
 autoreload_revamped_start() {
   autoreload_revamped_start_theme="$1"
   shift
-  [ -z "${autoreload_revamped_json}" ] || [ "${1:-}" = status ] || autoreload_revamped_usage "option '--json' works only with status"
+  [ -z "${autoreload_revamped_json}" ] || [ "${1:-}" = status ] || autoreload_revamped_usage "option '--json' works only with status" || return
   case "${1:-}" in
   apply | watch | reload | toggle) "autoreload_revamped_$1" ;;
   pause) autoreload_revamped_set_paused 1 "autoreload paused" ;;
   resume) autoreload_revamped_set_paused 0 "autoreload resumed" ;;
   *)
-    autoreload_revamped_interface
-    revamped_cli_start "${autoreload_revamped_start_theme}"
+    autoreload_revamped_interface || return
+    revamped_cli_start "${autoreload_revamped_start_theme}" || return
     autoreload_revamped_dispatch "$@"
     ;;
   esac

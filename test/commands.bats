@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/autoreload_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
@@ -7,8 +6,9 @@ source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
 bats_require_minimum_version 1.5.0
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/autoreload-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/autoreload-revamped" "$@"
 }
 
 plain_tty() {
@@ -108,10 +108,11 @@ plain_tty() {
 @test "commands - apply starts the watcher and prints nothing" {
   # Arrange
   tmux_loads ""
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
 
   # Act
-  # shellcheck disable=SC2086
-  run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/autoreload-revamped" apply
+  run --separate-stderr "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/autoreload-revamped" apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -316,7 +317,8 @@ plain_tty() {
 
 @test "commands - an inherited guard variable of the plugin is ignored" {
   # Arrange
-  export AUTORELOAD_REVAMPED_AUTORELOAD_LOADED=1 AUTORELOAD_REVAMPED_CORE_LOADED=1
+  export AUTORELOAD_REVAMPED_AUTORELOAD_LOADED=1
+  export AUTORELOAD_REVAMPED_CORE_LOADED=1
 
   # Act
   tool version

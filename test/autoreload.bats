@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/autoreload_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
@@ -71,7 +70,7 @@ source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
   tmux_loads "$(printf '\t\t\t\t\t\t\t\t\t\t\t\t42\t\t\t%s' "${WORK}/main.conf,${WORK}/gone.conf")"
 
   # Act
-  loaded 'autoreload_revamped_files; printf "[%s]" "${AUTORELOAD_REVAMPED_S_server}"; autoreload_revamped_entrypoints'
+  loaded "autoreload_revamped_files; printf \"[%s]\" \"\${AUTORELOAD_REVAMPED_S_server}\"; autoreload_revamped_entrypoints"
 
   # Assert
   [[ "${output}" == "${WORK}/main.conf"$'\n'"${WORK}/a.conf"$'\n'"[42]${WORK}/main.conf" ]]
@@ -118,7 +117,7 @@ source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
   # Arrange
   conf a.conf 'set -g @x 1'
   conf b.conf 'set -g @y 1'
-  local script='files=$(printf "%s\n" "'"${WORK}"'/a.conf" "'"${WORK}"'/b.conf"); one=$(autoreload_revamped_snapshot "${files}"); touch "'"${WORK}"'/a.conf"; two=$(autoreload_revamped_snapshot "${files}"); printf "set -g @y 2\n" >"'"${WORK}"'/b.conf"; three=$(autoreload_revamped_snapshot "${files}"); [ "${one}" = "${two}" ] && printf "same\n"; autoreload_revamped_changed "${one}" "${three}"'
+  local script="files=\$(printf \"%s\\n\" \"""${WORK}"'/a.conf" "'"${WORK}""/b.conf\"); one=\$(autoreload_revamped_snapshot \"\${files}\"); touch \"""${WORK}""/a.conf\"; two=\$(autoreload_revamped_snapshot \"\${files}\"); printf \"set -g @y 2\\n\" >\"""${WORK}""/b.conf\"; three=\$(autoreload_revamped_snapshot \"\${files}\"); [ \"\${one}\" = \"\${two}\" ] && printf \"same\\n\"; autoreload_revamped_changed \"\${one}\" \"\${three}\""
 
   # Act
   lib_run autoreload "${script}"
@@ -131,7 +130,7 @@ source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
   # Arrange
   conf a.conf 'set -g @x 1'
   conf "b c.conf" 'set -g @y 1'
-  local script='one=$(autoreload_revamped_snapshot "'"${WORK}"'/a.conf"); two=$(autoreload_revamped_snapshot "'"${WORK}"'/b c.conf"); autoreload_revamped_changed "${one}" "${two}"; printf "[%s]" "$(autoreload_revamped_snapshot "")" "$(autoreload_revamped_changed "${one}" "")"'
+  local script="one=\$(autoreload_revamped_snapshot \"""${WORK}""/a.conf\"); two=\$(autoreload_revamped_snapshot \"""${WORK}""/b c.conf\"); autoreload_revamped_changed \"\${one}\" \"\${two}\"; printf \"[%s]\" \"\$(autoreload_revamped_snapshot \"\")\" \"\$(autoreload_revamped_changed \"\${one}\" \"\")\""
 
   # Act
   lib_run autoreload "${script}"
@@ -305,7 +304,7 @@ source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
 
 @test "autoreload - the interval is a whole number above zero, or two seconds" {
   # Arrange
-  local script='for value in 5 0 "" x 1.5; do AUTORELOAD_REVAMPED_S_interval="${value}"; autoreload_revamped_interval; done | paste -sd " " -'
+  local script="for value in 5 0 \"\" x 1.5; do AUTORELOAD_REVAMPED_S_interval=\"\${value}\"; autoreload_revamped_interval; done | paste -sd \" \" -"
 
   # Act
   lib_run autoreload "${script}"
@@ -342,7 +341,7 @@ source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
 
 @test "autoreload - a setting name comes from its long option" {
   # Arrange
-  local script='printf "[%s]" "$(autoreload_revamped_setting_name --backup-dir)" "$(autoreload_revamped_setting_name --nope)"'
+  local script="printf \"[%s]\" \"\$(autoreload_revamped_setting_name --backup-dir)\" \"\$(autoreload_revamped_setting_name --nope)\""
 
   # Act
   lib_run autoreload "${script}"
@@ -358,7 +357,7 @@ source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
   export AUTORELOAD_REVAMPED_INTERVAL=9
 
   # Act
-  loaded 'printf "%s %s %s" "${AUTORELOAD_REVAMPED_S_interval}" "${AUTORELOAD_REVAMPED_S_quiet}" "${AUTORELOAD_REVAMPED_S_defer}"'
+  loaded "printf \"%s %s %s\" \"\${AUTORELOAD_REVAMPED_S_interval}\" \"\${AUTORELOAD_REVAMPED_S_quiet}\" \"\${AUTORELOAD_REVAMPED_S_defer}\""
 
   # Assert
   [[ "${output}" == "9 1 1" ]]
@@ -369,7 +368,7 @@ source "${BATS_TEST_DIRNAME:-.}/autoreload_helpers.bash"
   export AUTORELOAD_REVAMPED_FILES=/etc/extra.conf
 
   # Act
-  lib_run autoreload 'autoreload_revamped_load; printf "[%s]\n" "${AUTORELOAD_REVAMPED_S_files}"'
+  lib_run autoreload "autoreload_revamped_load; printf \"[%s]\\n\" \"\${AUTORELOAD_REVAMPED_S_files}\""
 
   # Assert
   [[ "${output}" == "[/etc/extra.conf]" ]]

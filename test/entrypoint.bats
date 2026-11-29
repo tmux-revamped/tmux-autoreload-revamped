@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/server_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/server_helpers.bash"
@@ -185,4 +184,23 @@ bats_require_minimum_version 1.5.0
 
   # Assert
   [[ "${output}" == "autoreload-revamped: active; watcher pid ${pid}; backend poll" ]]
+}
+
+@test "entrypoint - a value of several lines in every option the loader reads keeps apply working" {
+  # Arrange
+  local loaded loaded_names several=$'/ 8%\n/System/Volumes/VM 3%\n/x 1%'
+  loaded_names=$(sh -c '. "$1/lib/state.sh" && printf "%s\n" "${AUTORELOAD_REVAMPED_SETTINGS}" | cut -f 1' sh "${ROOT}")
+  while IFS= read -r loaded; do
+    case "${loaded}" in
+    '' | *key* | render) continue ;;
+    *) tmux set-option -g "@autoreload_revamped_${loaded}" "${several}" ;;
+    esac
+  done <<<"${loaded_names}"
+
+  # Act
+  tmux run-shell "'${ROOT}/autoreload-revamped.tmux' >'${BATS_TEST_TMPDIR:?}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
 }

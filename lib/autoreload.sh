@@ -3,11 +3,13 @@
 [ -n "${AUTORELOAD_REVAMPED_AUTORELOAD_LOADED:-}" ] && return 0
 AUTORELOAD_REVAMPED_AUTORELOAD_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/tmux.sh
+. "${REVAMPED_LIB}/tmux.sh"
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
 
 autoreload_revamped_format() {
@@ -15,23 +17,17 @@ autoreload_revamped_format() {
 }
 
 autoreload_revamped_resolve() {
-  env | AUTORELOAD_REVAMPED_ROWS="${AUTORELOAD_REVAMPED_SETTINGS}" AUTORELOAD_REVAMPED_LIVE="$1" awk '
+  autoreload_revamped_resolve_rows="${AUTORELOAD_REVAMPED_SETTINGS}" autoreload_revamped_resolve_values="$1" awk "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["AUTORELOAD_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["AUTORELOAD_REVAMPED_LIVE"], live, "\t")
+      count = split(ENVIRON["autoreload_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["autoreload_revamped_resolve_values"], live, "\t")
       for (i = 1; i <= count; i++) {
         split(rows[i], field, "\t")
         name[i] = field[1]
-        value[i] = (live[i] != "") ? live[i] : field[2]
-        want["AUTORELOAD_REVAMPED_" toupper(field[1])] = i
+        value[i] = (live[i] != "") ? live[i] : revamped_encode(field[2])
+        key = "AUTORELOAD_REVAMPED_" toupper(field[1])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) { value[want[key]] = substr($0, at + 1) }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       print "server\t" live[count + 1]
       print "paused\t" live[count + 2]
@@ -42,17 +38,16 @@ autoreload_revamped_resolve() {
 }
 
 autoreload_revamped_setting_rows() {
-  autoreload_revamped_setting_rows_format=$(autoreload_revamped_format)
-  autoreload_revamped_setting_rows_live=$(tmux display-message -p "${autoreload_revamped_setting_rows_format}" 2>/dev/null) || autoreload_revamped_setting_rows_live=""
+  autoreload_revamped_setting_rows_format=$(autoreload_revamped_format) || return
+  autoreload_revamped_setting_rows_live=$(revamped_tmux_fields "${autoreload_revamped_setting_rows_format}") || return
   autoreload_revamped_resolve "${autoreload_revamped_setting_rows_live}"
 }
 
 autoreload_revamped_load() {
-  autoreload_revamped_load_values=$(autoreload_revamped_setting_rows)
+  autoreload_revamped_load_values=$(autoreload_revamped_setting_rows) || return
   while IFS='	' read -r autoreload_revamped_load_name autoreload_revamped_load_value; do
-    IFS= read -r "AUTORELOAD_REVAMPED_S_${autoreload_revamped_load_name}" <<EOF
-${autoreload_revamped_load_value}
-EOF
+    revamped_tmux_decode "${autoreload_revamped_load_value}" || return
+    eval "AUTORELOAD_REVAMPED_S_${autoreload_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${autoreload_revamped_load_values}
 EOF
@@ -65,8 +60,9 @@ autoreload_revamped_with() {
   set -f
   IFS='
 '
-  # shellcheck disable=SC2086
-  set -- "$@" ${autoreload_revamped_with_list}
+  for autoreload_revamped_with_item in ${autoreload_revamped_with_list}; do
+    set -- "$@" "${autoreload_revamped_with_item}"
+  done
   IFS="${autoreload_revamped_with_ifs}"
   set +f
   "$@"
@@ -153,7 +149,7 @@ autoreload_revamped_files() {
 
 autoreload_revamped_entrypoints() {
   if [ -n "${AUTORELOAD_REVAMPED_S_entrypoints}" ]; then
-    autoreload_revamped_split "${AUTORELOAD_REVAMPED_S_entrypoints}"
+    autoreload_revamped_split "${AUTORELOAD_REVAMPED_S_entrypoints}" || return
     return 0
   fi
   autoreload_revamped_split "${AUTORELOAD_REVAMPED_S_config}" , | autoreload_revamped_existing
@@ -235,7 +231,7 @@ EOF
 }
 
 autoreload_revamped_say() {
-  autoreload_revamped_say_text=$(printf '%s\n' "$1" | sed -e 's/#/##/g' -e 1q)
+  autoreload_revamped_say_text=$(printf '%s\n' "$1" | sed -e 's/#/##/g' -e 1q) || return
   tmux display-message "${2:-}${autoreload_revamped_say_text}${2:+#[default]}" >/dev/null 2>&1 || :
 }
 
@@ -262,12 +258,12 @@ EOF
 }
 
 autoreload_revamped_announce() {
-  autoreload_revamped_announce_text=$(printf '%s\n' "$1" | awk 'NF { count++; if (count == 1) { name = $0; sub(/.*\//, "", name) } } END { if (count > 1) { printf "tmux config reloaded (%s +%d more)", name, count - 1 } else { printf "tmux config reloaded (%s)", name } }')
-  [ "${AUTORELOAD_REVAMPED_S_quiet}" = 1 ] || autoreload_revamped_say "${autoreload_revamped_announce_text}"
-  [ "${AUTORELOAD_REVAMPED_S_flash}" != 1 ] || autoreload_revamped_say "${autoreload_revamped_announce_text}" '#[reverse]'
+  autoreload_revamped_announce_text=$(printf '%s\n' "$1" | awk 'NF { count++; if (count == 1) { name = $0; sub(/.*\//, "", name) } } END { if (count > 1) { printf "tmux config reloaded (%s +%d more)", name, count - 1 } else { printf "tmux config reloaded (%s)", name } }') || return
+  [ "${AUTORELOAD_REVAMPED_S_quiet}" = 1 ] || autoreload_revamped_say "${autoreload_revamped_announce_text}" || return
+  [ "${AUTORELOAD_REVAMPED_S_flash}" != 1 ] || autoreload_revamped_say "${autoreload_revamped_announce_text}" '#[reverse]' || return
   [ "${AUTORELOAD_REVAMPED_S_notify}" = 1 ] || return 0
-  # shellcheck source=SCRIPTDIR/notify.sh
-  . "${REVAMPED_LIB}/notify.sh"
+  # shellcheck source=SCRIPTDIR/../lib/notify.sh
+  . "${REVAMPED_LIB}/notify.sh" || return
   revamped_notify_send "${AUTORELOAD_REVAMPED_TITLE}" "${autoreload_revamped_announce_text}"
 }
 
@@ -446,28 +442,28 @@ autoreload_revamped_apply() {
 }
 
 autoreload_revamped_reload() {
-  autoreload_revamped_load
-  autoreload_revamped_reload_list=$(autoreload_revamped_entrypoints)
+  autoreload_revamped_load || return
+  autoreload_revamped_reload_list=$(autoreload_revamped_entrypoints) || return
   autoreload_revamped_source "${autoreload_revamped_reload_list}" || return 1
   autoreload_revamped_announce "${autoreload_revamped_reload_list}"
 }
 
 autoreload_revamped_set_paused() {
-  tmux set-option -gq "${AUTORELOAD_REVAMPED_PAUSED}" "$1"
+  tmux set-option -gq "${AUTORELOAD_REVAMPED_PAUSED}" "$1" || return 1
   autoreload_revamped_say "$2"
 }
 
 autoreload_revamped_toggle() {
-  autoreload_revamped_load
+  autoreload_revamped_load || return
   if [ "${AUTORELOAD_REVAMPED_S_paused}" = 1 ]; then
-    autoreload_revamped_set_paused 0 "autoreload resumed"
+    autoreload_revamped_set_paused 0 "autoreload resumed" || return
     return 0
   fi
   autoreload_revamped_set_paused 1 "autoreload paused"
 }
 
 autoreload_revamped_state() {
-  autoreload_revamped_load
+  autoreload_revamped_load || return
   autoreload_revamped_state_name=active
   [ "${AUTORELOAD_REVAMPED_S_paused}" != 1 ] || autoreload_revamped_state_name=paused
   autoreload_revamped_state_pid=none
@@ -477,7 +473,7 @@ autoreload_revamped_state() {
 }
 
 autoreload_revamped_setting_name() {
-  autoreload_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  autoreload_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${AUTORELOAD_REVAMPED_NAMES} " in
   *" ${autoreload_revamped_setting_name_raw} "*) printf '%s\n' "${autoreload_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
