@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/tmux-revamped/tmux-autoreload-revamped/compare/v2.1.0...v2.1.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([89b8816](https://github.com/tmux-revamped/tmux-autoreload-revamped/commit/89b881655cb73b097ca7a9a7079941fc0e6cf44f))
+
 # [2.1.0](https://github.com/tmux-revamped/tmux-autoreload-revamped/compare/v2.0.0...v2.1.0) (2026-11-19)
 
 
