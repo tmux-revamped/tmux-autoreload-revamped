@@ -42,7 +42,7 @@ pauses() {
 
 wait_for() {
   local delay
-  for delay in 0.01 0.02 0.05 0.1 0.2 0.5 1 1 2; do
+  for delay in 0.01 0.02 0.05 0.1 0.1 0.2 0.2 0.5 0.5 1 1 1 2 2; do
     "$@" && return 0
     /bin/sleep "${delay}"
   done

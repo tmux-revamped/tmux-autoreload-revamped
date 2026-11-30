@@ -325,3 +325,36 @@ setup() {
   # Assert
   [[ "${output}" == "[50% used]" ]]
 }
+
+@test "tmux.sh - word keeps a value of one line as it is" {
+  # Arrange
+  local value='a\b c' script="revamped_tmux_word \"\${VALUE}\"; printf \"[%s]\" \"\${REVAMPED_TMUX_VALUE}\""
+
+  # Act
+  VALUE="${value}" lib_run tmux "${script}"
+
+  # Assert
+  [[ "${output}" == '[a\b c]' ]]
+}
+
+@test "tmux.sh - word puts a value of several lines on one line" {
+  # Arrange
+  local value=$'a\\b\tc\nd' script="revamped_tmux_word \"\${VALUE}\"; printf \"[%s]\" \"\${REVAMPED_TMUX_VALUE}\""
+
+  # Act
+  VALUE="${value}" lib_run tmux "${script}"
+
+  # Assert
+  [[ "${output}" == $'[revamped-lines:a\\\\b\tc\\nd]' ]]
+}
+
+@test "tmux.sh - unword gives back every value word took, a marked one and a trailing newline included" {
+  # Arrange
+  local value=$'a\\nb\tc\nd\n' script="for value in plain \"\${VALUE}\" \"revamped-lines:a\\\\b\"; do revamped_tmux_word \"\${value}\"; revamped_tmux_unword \"\${REVAMPED_TMUX_VALUE}\"; [ \"\${REVAMPED_TMUX_VALUE}\" != \"\${value}\" ] || printf \"same \"; done"
+
+  # Act
+  VALUE="${value}" lib_run tmux "${script}"
+
+  # Assert
+  [[ "${output}" == "same same same " ]]
+}

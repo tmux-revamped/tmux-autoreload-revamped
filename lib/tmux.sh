@@ -3,6 +3,9 @@
 [ -n "${REVAMPED_TMUX_LOADED:-}" ] && return 0
 REVAMPED_TMUX_LOADED=1
 REVAMPED_TMUX_VALUE=''
+REVAMPED_TMUX_LINES='revamped-lines:'
+REVAMPED_TMUX_NEWLINE='
+'
 REVAMPED_TMUX_CODEC='
 function revamped_swap(text, from, to,   out, at) {
   out = ""
@@ -127,6 +130,39 @@ revamped_tmux_decode() {
     REVAMPED_TMUX_VALUE=$(printf '%b.' "$1") || return
     REVAMPED_TMUX_VALUE="${REVAMPED_TMUX_VALUE%.}"
     ;;
+  *) REVAMPED_TMUX_VALUE="$1" ;;
+  esac
+}
+
+revamped_tmux_swap() {
+  revamped_tmux_swap_rest="$3"
+  REVAMPED_TMUX_VALUE=""
+  while :; do
+    case "${revamped_tmux_swap_rest}" in
+    *"$1"*)
+      REVAMPED_TMUX_VALUE="${REVAMPED_TMUX_VALUE}${revamped_tmux_swap_rest%%"$1"*}$2"
+      revamped_tmux_swap_rest="${revamped_tmux_swap_rest#*"$1"}"
+      ;;
+    *) break ;;
+    esac
+  done
+  REVAMPED_TMUX_VALUE="${REVAMPED_TMUX_VALUE}${revamped_tmux_swap_rest}"
+}
+
+revamped_tmux_word() {
+  case "$1" in
+  *"${REVAMPED_TMUX_NEWLINE}"* | "${REVAMPED_TMUX_LINES}"*)
+    revamped_tmux_swap "\\" "\\\\" "$1"
+    revamped_tmux_swap "${REVAMPED_TMUX_NEWLINE}" "\\n" "${REVAMPED_TMUX_VALUE}"
+    REVAMPED_TMUX_VALUE="${REVAMPED_TMUX_LINES}${REVAMPED_TMUX_VALUE}"
+    ;;
+  *) REVAMPED_TMUX_VALUE="$1" ;;
+  esac
+}
+
+revamped_tmux_unword() {
+  case "$1" in
+  "${REVAMPED_TMUX_LINES}"*) revamped_tmux_decode "${1#"${REVAMPED_TMUX_LINES}"}" || return ;;
   *) REVAMPED_TMUX_VALUE="$1" ;;
   esac
 }
