@@ -291,10 +291,10 @@ wait_for() {
   [[ "${output}" == "[0][0]" ]]
 }
 
-@test "watch - a signal stops the guard and the tool without waiting for them, and ends the watcher" {
+@test "watch - a signal stops the tool without waiting for it, and ends the watcher" {
   # Arrange
-  local guard tool
-  local script="/bin/sleep 30 & AUTORELOAD_REVAMPED_GUARD=\$!; /bin/sleep 30 & AUTORELOAD_REVAMPED_TOOL=\$!; printf \"%s %s\\n\" \"\${AUTORELOAD_REVAMPED_GUARD}\" \"\${AUTORELOAD_REVAMPED_TOOL}\" >\"""${BATS_TEST_TMPDIR}"'/pids"; autoreload_revamped_quit; printf "still here"'
+  local tool
+  local script="/bin/sleep 30 & AUTORELOAD_REVAMPED_TOOL=\$!; printf \"%s\\n\" \"\${AUTORELOAD_REVAMPED_TOOL}\" >\"""${BATS_TEST_TMPDIR}"'/pids"; autoreload_revamped_quit; printf "still here"'
   loaded 'autoreload_revamped_quit; printf "still here"'
   [[ "${status}" -eq 0 ]]
   [[ -z "${output}" ]]
@@ -305,9 +305,54 @@ wait_for() {
   # Assert
   [[ "${status}" -eq 0 ]]
   [[ -z "${output}" ]]
-  read -r guard tool <"${BATS_TEST_TMPDIR}/pids"
-  wait_for ended "${guard}"
+  read -r tool <"${BATS_TEST_TMPDIR}/pids"
   wait_for ended "${tool}"
+}
+
+@test "watch - a signal while the tool starts is held until the tool is known" {
+  # Arrange
+  local script="AUTORELOAD_REVAMPED_SPAWNING=1; autoreload_revamped_quit; printf \"[%s]\" \"\${AUTORELOAD_REVAMPED_QUITTING}\""
+
+  # Act
+  loaded "${script}"
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${output}" == "[1]" ]]
+}
+
+@test "watch - a signal held while the tool started stops the tool and ends the watcher" {
+  # Arrange
+  watching
+  tool fswatch "printf '%s\n' \"\$\$\" >'${BATS_TEST_TMPDIR}/tool.pid'; n=0; while [ \"\$n\" -lt 40 ]; do /bin/sleep 0.05; n=\$((n + 1)); done; : >'${BATS_TEST_TMPDIR}/tool.finished'"
+  quiet_command sleep
+  local script="autoreload_revamped_track; AUTORELOAD_REVAMPED_SERVER=\$\$ AUTORELOAD_REVAMPED_QUITTING=1; autoreload_revamped_block fswatch \"${WORK}/main.conf\"; printf \"still here\""
+
+  # Act
+  loaded "${script}"
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${output}" != *"still here"* ]]
+  wait_for gone
+  [[ ! -e "${BATS_TEST_TMPDIR}/tool.finished" ]]
+}
+
+@test "watch - the guard stops the tool at once when the watcher is gone" {
+  # Arrange
+  quiet_command sleep
+  /bin/sleep 0 &
+  local dead=$!
+  wait "${dead}"
+  local script="/bin/sleep 30 & tool=\$!; autoreload_revamped_guard \"\$\$\" \"\${tool}\" 3 ${dead}; code=0; wait \"\${tool}\" 2>/dev/null || code=\$?; printf \"[%s]\" \"\${code}\""
+
+  # Act
+  loaded "${script}"
+
+  # Assert
+  [[ "${output}" == *"[143]" ]]
+  run slept
+  [[ -z "${output}" ]]
 }
 
 @test "watch - a save the tool never reported is caught by the next guard check" {
@@ -331,7 +376,7 @@ wait_for() {
   # Arrange
   watching
   quiet_command sleep
-  local script='AUTORELOAD_REVAMPED_TRACKED="'"${WORK}""/main.conf\" AUTORELOAD_REVAMPED_SNAPSHOT=stale; /bin/sleep 30 & tool=\$!; autoreload_revamped_guard \"\$\$\" \"\${tool}\" 3; code=0; wait \"\${tool}\" 2>/dev/null || code=\$?; printf \"[%s]\" \"\${code}\""
+  local script='AUTORELOAD_REVAMPED_TRACKED="'"${WORK}""/main.conf\" AUTORELOAD_REVAMPED_SNAPSHOT=stale; /bin/sleep 30 & tool=\$!; autoreload_revamped_guard \"\$\$\" \"\${tool}\" 3 \"\$\$\"; code=0; wait \"\${tool}\" 2>/dev/null || code=\$?; printf \"[%s]\" \"\${code}\""
 
   # Act
   loaded "${script}"

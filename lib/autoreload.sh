@@ -351,7 +351,7 @@ autoreload_revamped_pause() {
 }
 
 autoreload_revamped_guard() {
-  while kill -0 "$1" 2>/dev/null && kill -0 "$2" 2>/dev/null; do
+  while kill -0 "$1" 2>/dev/null && kill -0 "$2" 2>/dev/null && kill -0 "$4" 2>/dev/null; do
     sleep "$3"
     autoreload_revamped_guard_now=$(autoreload_revamped_snapshot "${AUTORELOAD_REVAMPED_TRACKED}")
     [ "${autoreload_revamped_guard_now}" = "${AUTORELOAD_REVAMPED_SNAPSHOT}" ] || break
@@ -372,7 +372,8 @@ autoreload_revamped_stop() {
 }
 
 autoreload_revamped_quit() {
-  [ -z "${AUTORELOAD_REVAMPED_GUARD}" ] || kill "${AUTORELOAD_REVAMPED_GUARD}" 2>/dev/null || :
+  AUTORELOAD_REVAMPED_QUITTING=1
+  [ "${AUTORELOAD_REVAMPED_SPAWNING}" = 0 ] || return 0
   [ -z "${AUTORELOAD_REVAMPED_TOOL}" ] || kill "${AUTORELOAD_REVAMPED_TOOL}" 2>/dev/null || :
   exit 0
 }
@@ -380,10 +381,13 @@ autoreload_revamped_quit() {
 autoreload_revamped_block() {
   autoreload_revamped_block_now=$(autoreload_revamped_snapshot "${AUTORELOAD_REVAMPED_TRACKED}")
   [ "${autoreload_revamped_block_now}" = "${AUTORELOAD_REVAMPED_SNAPSHOT}" ] || return 0
+  AUTORELOAD_REVAMPED_SPAWNING=1
   autoreload_revamped_with "$2" "autoreload_revamped_wait_$1" </dev/null &
   AUTORELOAD_REVAMPED_TOOL=$!
-  autoreload_revamped_guard "${AUTORELOAD_REVAMPED_SERVER}" "${AUTORELOAD_REVAMPED_TOOL}" "${AUTORELOAD_REVAMPED_GUARD_SECONDS}" </dev/null >/dev/null 2>&1 &
+  autoreload_revamped_guard "${AUTORELOAD_REVAMPED_SERVER}" "${AUTORELOAD_REVAMPED_TOOL}" "${AUTORELOAD_REVAMPED_GUARD_SECONDS}" "$$" </dev/null >/dev/null 2>&1 &
   AUTORELOAD_REVAMPED_GUARD=$!
+  AUTORELOAD_REVAMPED_SPAWNING=0
+  [ "${AUTORELOAD_REVAMPED_QUITTING}" = 0 ] || autoreload_revamped_quit
   autoreload_revamped_block_status=0
   wait "${AUTORELOAD_REVAMPED_TOOL}" || autoreload_revamped_block_status=$?
   autoreload_revamped_stop
