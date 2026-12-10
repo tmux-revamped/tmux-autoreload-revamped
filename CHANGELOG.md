@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.2](https://github.com/tmux-revamped/tmux-autoreload-revamped/compare/v2.1.1...v2.1.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* end the watcher's tool when a signal races it ([2ee8188](https://github.com/tmux-revamped/tmux-autoreload-revamped/commit/2ee81881c438635ea9496d51d545093810bd55c5))
+
 ## [2.1.1](https://github.com/tmux-revamped/tmux-autoreload-revamped/compare/v2.1.0...v2.1.1) (2026-11-29)
 
 
