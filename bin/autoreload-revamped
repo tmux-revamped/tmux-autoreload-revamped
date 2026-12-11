@@ -8,7 +8,8 @@ case "${autoreload_revamped_self}" in
 *) autoreload_revamped_self="$(command -v -- "${autoreload_revamped_self}")" || exit ;;
 esac
 autoreload_revamped_lib="$(cd "${autoreload_revamped_self%/*}/../lib" && pwd)" || exit 1
-for autoreload_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(AUTORELOAD_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
+autoreload_revamped_env=$(env) || exit 1
+for autoreload_revamped_inherited in $(printf '%s\n' "${autoreload_revamped_env}" | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(AUTORELOAD_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
   case "${autoreload_revamped_inherited}" in
   REVAMPED_TEST_*) continue ;;
   *) unset "${autoreload_revamped_inherited}" ;;

@@ -122,7 +122,8 @@ autoreload_revamped_discover() {
   autoreload_revamped_discover_depth=0
   while [ "${autoreload_revamped_discover_depth}" -lt "${AUTORELOAD_REVAMPED_DEPTH}" ] && [ -n "${autoreload_revamped_discover_front}" ]; do
     autoreload_revamped_discover_depth=$((autoreload_revamped_discover_depth + 1))
-    autoreload_revamped_discover_kids=$(autoreload_revamped_with "${autoreload_revamped_discover_front}" autoreload_revamped_children | autoreload_revamped_existing)
+    autoreload_revamped_discover_raw=$(autoreload_revamped_with "${autoreload_revamped_discover_front}" autoreload_revamped_children) || autoreload_revamped_discover_raw=""
+    autoreload_revamped_discover_kids=$(printf '%s\n' "${autoreload_revamped_discover_raw}" | autoreload_revamped_existing)
     autoreload_revamped_discover_front=$(autoreload_revamped_fresh "${autoreload_revamped_discover_list}" "${autoreload_revamped_discover_kids}")
     [ -z "${autoreload_revamped_discover_front}" ] || autoreload_revamped_discover_list="${autoreload_revamped_discover_list}
 ${autoreload_revamped_discover_front}"
@@ -152,7 +153,9 @@ autoreload_revamped_entrypoints() {
     autoreload_revamped_split "${AUTORELOAD_REVAMPED_S_entrypoints}" || return
     return 0
   fi
-  autoreload_revamped_split "${AUTORELOAD_REVAMPED_S_config}" , | autoreload_revamped_existing
+  autoreload_revamped_entrypoints_list=$(autoreload_revamped_split "${AUTORELOAD_REVAMPED_S_config}" ,) || autoreload_revamped_entrypoints_list=""
+  [ -n "${autoreload_revamped_entrypoints_list}" ] || return 0
+  printf '%s\n' "${autoreload_revamped_entrypoints_list}" | autoreload_revamped_existing
 }
 
 autoreload_revamped_snapshot() {
