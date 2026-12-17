@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-autoreload-revamped</h1>
 
-# tmux-autoreload-revamped
+<div align="center">
 
 <strong>Edit your tmux config, save, and watch it reload itself, no key, no command.</strong>
 
@@ -39,7 +39,7 @@ The plugin watches every config file tmux loaded, plus every file those files `s
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor, and `#{config_files}`, which lists the loaded config files |
 | `fswatch`, `inotifywait` or `entr` | optional | a reload on the save itself; without one the plugin checks every `@autoreload_revamped_interval` seconds |
 | `osascript` or `notify-send` | optional | `@autoreload_revamped_notify` |
@@ -78,7 +78,7 @@ bind-key <key> run-shell "~/.tmux/plugins/tmux-autoreload-revamped/bin/autoreloa
 ```
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `autoreload-revamped apply` | Starts the watcher, unless one is alive; the entry point runs it when tmux loads the plugin |
 | `autoreload-revamped watch` | Watches the config files until the tmux server ends; this is what `apply` leaves running |
 | `autoreload-revamped reload` | Sources the entry points now |
@@ -92,7 +92,7 @@ bind-key <key> run-shell "~/.tmux/plugins/tmux-autoreload-revamped/bin/autoreloa
 | `autoreload-revamped` | On a terminal, a menu |
 
 | tmux option | Default | Meaning |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@autoreload_revamped_files` | none | Files to watch, separated by commas or spaces, with `~` expanded; when set, it replaces the files tmux loaded |
 | `@autoreload_revamped_entrypoints` | the loaded config files | Files sourced on a reload |
 | `@autoreload_revamped_interval` | `2` | Seconds between checks when no watcher tool is installed, and between retries of a reload that is held back or paused |
@@ -177,19 +177,19 @@ The last good copy of each entry point lives under `~/.tmux/autoreload-revamped/
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -216,7 +216,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | **this plugin**, Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

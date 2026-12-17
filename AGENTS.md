@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-autoreload-revamped. What it 
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`autoreload-revamped.tmux`](autoreload-revamped.tmux) | The entry point TPM runs: it runs `bin/autoreload-revamped apply` |
 | [`bin/autoreload-revamped`](bin/autoreload-revamped) | The command: `apply`, `watch`, `reload`, `pause`, `resume`, `toggle`, `status`, `doctor`, `version`, `help` and the menu. `apply` and `watch` run without loading the interface modules |
 | [`lib/autoreload.sh`](lib/autoreload.sh) | Reading the settings, the list of watched files, the snapshot, the reload and the watcher |

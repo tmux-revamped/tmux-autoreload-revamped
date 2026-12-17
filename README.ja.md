@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-autoreload-revamped</h1>
 
-# tmux-autoreload-revamped
+<div align="center">
 
 <strong>tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます。</strong>
 
@@ -39,7 +39,7 @@ autoreload-revamped: active; watcher pid 48213; backend fswatch
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。読み込んだ設定ファイルを列挙する `#{config_files}` にも必要です |
 | `fswatch`、`inotifywait`、`entr` のいずれか | 任意 | 保存と同時に再読み込みします。なければ `@autoreload_revamped_interval` 秒ごとに確認します |
 | `osascript` または `notify-send` | 任意 | `@autoreload_revamped_notify` 用 |
@@ -78,7 +78,7 @@ bind-key <key> run-shell "~/.tmux/plugins/tmux-autoreload-revamped/bin/autoreloa
 ```
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `autoreload-revamped apply` | ウォッチャーが動いていなければ起動します。プラグインの読み込み時にエントリーポイントが実行します |
 | `autoreload-revamped watch` | tmux サーバーが終わるまで設定ファイルを監視します。`apply` が残すプロセスです |
 | `autoreload-revamped reload` | エントリーポイントを今すぐ読み込みます |
@@ -92,7 +92,7 @@ bind-key <key> run-shell "~/.tmux/plugins/tmux-autoreload-revamped/bin/autoreloa
 | `autoreload-revamped` | 端末ではメニュー |
 
 | tmux オプション | 既定値 | 意味 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@autoreload_revamped_files` | なし | 監視するファイル。カンマか空白で区切り、`~` を展開します。設定すると tmux が読み込んだファイルの代わりになります |
 | `@autoreload_revamped_entrypoints` | 読み込んだ設定ファイル | 再読み込みで source するファイル |
 | `@autoreload_revamped_interval` | `2` | 監視ツールがないときの確認間隔の秒数。保留中や停止中の再読み込みを確かめ直す間隔でもあります |
@@ -177,19 +177,19 @@ graph LR
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -216,7 +216,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | **このプラグイン**、tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

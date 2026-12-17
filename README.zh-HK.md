@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-autoreload-revamped</h1>
 
-# tmux-autoreload-revamped
+<div align="center">
 
 <strong>編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令。</strong>
 
@@ -39,7 +39,7 @@ autoreload-revamped: active; watcher pid 48213; backend fswatch
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或以上 | 系列的最低版本；列出已載入設定檔的 `#{config_files}` 亦需要它 |
 | `fswatch`、`inotifywait` 或 `entr` | 可選 | 儲存的同時重新載入；沒有時插件每 `@autoreload_revamped_interval` 秒檢查一次 |
 | `osascript` 或 `notify-send` | 可選 | 用於 `@autoreload_revamped_notify` |
@@ -78,7 +78,7 @@ bind-key <key> run-shell "~/.tmux/plugins/tmux-autoreload-revamped/bin/autoreloa
 ```
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `autoreload-revamped apply` | 沒有運作中的監視程序時啟動一個；插件載入時入口點會執行它 |
 | `autoreload-revamped watch` | 監視設定檔，直至 tmux 伺服器結束；這就是 `apply` 留下的程序 |
 | `autoreload-revamped reload` | 立即載入入口檔案 |
@@ -92,7 +92,7 @@ bind-key <key> run-shell "~/.tmux/plugins/tmux-autoreload-revamped/bin/autoreloa
 | `autoreload-revamped` | 在終端機上顯示選單 |
 
 | tmux 選項 | 預設值 | 含義 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@autoreload_revamped_files` | 無 | 要監視的檔案，用逗號或空格分隔，並展開 `~`；設定後取代 tmux 載入的檔案 |
 | `@autoreload_revamped_entrypoints` | 已載入的設定檔 | 重新載入時 source 的檔案 |
 | `@autoreload_revamped_interval` | `2` | 沒有監視工具時兩次檢查之間的秒數，亦是重試被延後或暫停的重新載入的間隔 |
@@ -177,19 +177,19 @@ graph LR
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -216,7 +216,7 @@ graph LR
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | **本插件**，編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |

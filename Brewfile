@@ -27,6 +27,9 @@ end
 unless ENV.key?("CI")
   brew "shfmt"
   brew "shellcheck"
+  brew "rubocop"
+  brew "markdownlint-cli2"
+  brew "checkmake"
   brew "yamllint"
   brew "actionlint"
   brew "ruff"
