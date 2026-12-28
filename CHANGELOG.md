@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.3](https://github.com/tmux-revamped/tmux-autoreload-revamped/compare/v2.1.2...v2.1.3) (2026-12-28)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([97bbc69](https://github.com/tmux-revamped/tmux-autoreload-revamped/commit/97bbc6994a5d17d797806fa5b9a35278d92b1617))
+* offer no file after a fish option's value ([c9f90ba](https://github.com/tmux-revamped/tmux-autoreload-revamped/commit/c9f90ba5bbc72e815675d3f23531ddd38da9ca61))
+
 ## [2.1.2](https://github.com/tmux-revamped/tmux-autoreload-revamped/compare/v2.1.1...v2.1.2) (2026-12-10)
 
 ### Bug Fixes
